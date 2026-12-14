@@ -2,7 +2,7 @@
 
 A private assistant a creator talks to on WhatsApp. They send ideas by text or voice note, and it writes Reel scripts and LinkedIn posts in their own voice, learned from their past posts. It remembers ideas, drafts and every correction ("never use the word hustle"), and only writes from points the author gave or sources it found.
 
-**Live demo:** https://deeloc206.github.io/ai-content-agent/ (chat with the agent as a fictional strength coach)
+**Live demo:** https://deeloc206.github.io/ai-content-agent/ (press **▶ Play the demo** for a 30-second walkthrough, then try it yourself)
 
 > Demo project with sample data (a made-up coach, "Dan Reyes", and his sample posts). The live demo runs an in-browser rules engine that imitates the agent, so it works without API keys and nothing leaves your browser. In production the writing is done by Claude through the n8n workflows in `n8n/`.
 
@@ -44,7 +44,7 @@ n8n · WhatsApp Cloud API · Claude (agent with tools) · speech-to-text API · 
 ## Repository
 | Path | What |
 |---|---|
-| `index.html`, `app.js`, `engine.js` | Live demo page (static, GitHub Pages) |
+| `index.html`, `app.js`, `engine.js`, `guide.js`, `guide.css` | Live demo page with the guided walkthrough (static, GitHub Pages) |
 | `n8n/content-agent.json` | The WhatsApp agent workflow (22 nodes) |
 | `n8n/learn-voice.json` | Form that turns the author's posts into a voice profile (5 nodes) |
 

@@ -65,7 +65,7 @@ $('#learn').addEventListener('click', () => {
   push({ who: 'hint', text: `Voice profile updated from ${posts.length} posts` });
 });
 $('#restore').addEventListener('click', () => { st.samples = E.SAMPLE_POSTS.slice(); showSamples(); save(); renderSide(); });
-$('#reset').addEventListener('click', () => { st = fresh(); save(); $('#msgs').innerHTML = '<div class="hint">Write as Dan. Try "my ideas" or "reel from idea 1".</div>'; showSamples(); renderSide(); steps([]); });
+$('#reset').addEventListener('click', () => { st = fresh(); save(); $('#msgs').innerHTML = '<div class="hint">Press ▶ Play the demo above, or write here as Dan.</div>'; showSamples(); renderSide(); steps([]); });
 
 st.chat.forEach(bubble);
 showSamples(); renderSide();

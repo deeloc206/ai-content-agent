@@ -85,16 +85,17 @@ ul.mem li button{min-height:34px;padding:4px 10px;font-size:13px}
 .drafts details{border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-bottom:6px}
 .drafts pre{white-space:pre-wrap;font:14px/1.5 Inter,system-ui,sans-serif;background:var(--soft);padding:10px;border-radius:8px;margin:6px 0}
 </style>
+<link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <div class="top"><div class="wrap"><a class="brand" href="./"><i>C</i>AI Content Agent</a><nav class="links" aria-label="Other demos"><a href="https://deeloc206.github.io/whatsapp-ai-receptionist/">WhatsApp AI Receptionist</a><a href="https://deeloc206.github.io/invoice-ai-intake/">AI Invoice Intake</a><a class="gh" href="https://github.com/deeloc206/ai-content-agent">View code on GitHub</a></nav></div></div>
-<div class="wrap hero"><p class="eyebrow">AI agent · Content · WhatsApp</p><h1>A content agent on WhatsApp that writes Reels and LinkedIn posts in your voice</h1><p class="lede">Send it an idea or a voice note between meetings. It remembers your ideas and your rules, learns how you write from your own posts, and sends back a Reel script or a post that sounds like you.</p><ol class="flow"><li><b>1</b>Idea or voice note on WhatsApp</li><li><b>2</b>Agent checks memory and your voice profile</li><li><b>3</b>Research and draft</li><li><b>4</b>You reply "shorter" or "post it"</li></ol><p class="try">Try it: tap a suggestion or write to the agent as Dan, a made-up strength coach. The right side shows what the agent remembers. Memory stays in your browser, so it survives a reload.</p></div>
+<div class="wrap hero"><p class="eyebrow">AI agent · Content · WhatsApp</p><h1>A content agent on WhatsApp that writes Reels and LinkedIn posts in your voice</h1><p class="lede">You send ideas to WhatsApp as text or voice notes and get back ready Reel scripts and LinkedIn posts that sound like you. It remembers your ideas, your style and every correction you make.</p><p class="for"><b>For:</b> coaches, consultants, founders and creators who post regularly</p><ol class="flow"><li><b>1</b>Idea or voice note on WhatsApp</li><li><b>2</b>Agent checks memory and your voice profile</li><li><b>3</b>Research and draft</li><li><b>4</b>You reply "shorter" or "post it"</li></ol><section class="guide" id="guide" aria-label="Guided demo"></section></div>
 <main class="wrap">
   <div class="grid">
     <div>
       <div class="phone">
         <div class="ph-top"><div class="av">AI</div><div><b>Content agent</b><span>Dan's private assistant · only answers Dan's number</span></div></div>
-        <div id="msgs" aria-live="polite"><div class="hint">Write as Dan. Try "my ideas" or "reel from idea 1".</div></div>
+        <div id="msgs" aria-live="polite"><div class="hint">Press ▶ Play the demo above, or write here as Dan.</div></div>
         <form class="ph-in" id="form"><textarea id="in" rows="1" placeholder="Message" aria-label="Message to the content agent"></textarea><button aria-label="Send">➤</button></form>
       </div>
       <div class="chips" id="chips"><button>my ideas</button><button>reel from idea 1</button><button>post from idea 2</button><button data-voice="1">🎤 Send a voice note</button><button>another hook</button><button>shorter</button><button>never use "client"</button><button>LinkedIn post about how to warm up in 5 minutes</button><button>research it</button><button>what is my style</button></div>
@@ -109,10 +110,27 @@ ul.mem li button{min-height:34px;padding:4px 10px;font-size:13px}
       <h3>Drafts</h3><div class="drafts" id="drafts"></div>
     </div>
   </div>
+<section class="ba" aria-label="Before and after"><div class="before"><p class="sec-h">Today</p><h2>Without it</h2><ul><li>Good ideas are lost because there is no time to write them up</li><li>AI tools write generic text that does not sound like you</li><li>You fix the same things in every draft</li></ul></div><div class="after"><p class="sec-h">With this automation</p><h2>With it</h2><ul><li>Send an idea in 10 seconds, by voice, while walking</li><li>Drafts follow your hooks, phrases and sign-offs</li><li>Each correction is remembered for every future draft</li></ul></div></section>
+<section class="how"><p class="sec-h">Setup</p><h2>How it would work for you</h2><p>The same agent runs on a WhatsApp number that only answers you.</p><ol><li><b><i>1</i>Teach it your voice</b><span>Paste 5 to 10 of your best posts into a short form. It writes a style guide from them.</span></li><li><b><i>2</i>Connect WhatsApp</b><span>A WhatsApp Business number (official Cloud API) that replies only to your own phone.</span></li><li><b><i>3</i>Memory you can see</b><span>Ideas, rules and drafts are kept in a Google Sheet you can open and edit.</span></li><li><b><i>4</i>Use it</b><span>Send ideas whenever they come. Ask for a Reel, a post, shorter, another hook. Copy and post.</span></li></ol><p class="need"><b>You will need:</b> a WhatsApp Business number, a Google account, an AI account (Claude), and optionally a web search service for research.</p></section>
 <div class="feat"><div><b>Sounds like you</b><p>It learns line length, list style, sign-offs, calls to action, emojis and hashtags from your own posts, and keeps your catchphrases.</p></div><div><b>Remembers</b><p>Ideas, voice notes, rules like "never use this word" and past drafts live in a database, so it never asks twice.</p></div><div><b>Doesn't make things up</b><p>It writes from your points. When you have none, it researches and shows sources, or leaves [brackets] for your own experience.</p></div><div><b>Stack</b><p>n8n AI agent, WhatsApp Cloud API, Claude, speech to text for voice notes, Postgres or Google Sheets memory, web search API.</p></div></div>
 </main>
 <footer><div class="wrap"><span>Demo project with sample data: Dan and his posts are made up. In this static demo the drafts are assembled from your points by a built-in rules engine that copies the patterns of the sample posts, so it works without API keys; the production agent writes with Claude, searches the web for research and keeps memory in a database (see the n8n workflows).</span><span>Built by Alexandr B.</span></div></footer>
 <script src="engine.js"></script>
 <script src="app.js"></script>
+<script>
+window.GUIDE = {
+ intro: "Watch Dan send an idea by voice, get a Reel and a LinkedIn post, and correct the agent once.",
+ end: "That is the whole flow. Now write to the agent yourself, for example \"idea: ...\" with your own topic.",
+ yours: "#in",
+ reset: async h => { h.click('#reset'); },
+ steps: [
+  { title: "Send an idea as a voice note", doing: "Transcribing the voice note\u2026", run: async h => { h.click('#chips [data-voice]'); await h.until(() => document.querySelectorAll('#ideas li').length >= 4 && !document.querySelector('#msgs .typing')); await h.sleep(250); }, show: ['.phone', '#ideas'], note: "The voice note was turned into text and saved as idea 4, with its points." },
+  { title: "Ask for a Reel", doing: "Writing in Dan's voice\u2026", run: async h => { await h.send('#form', '#in', 'reel from idea 4', '#msgs'); }, show: ['.phone', '#drafts'], note: "A Reel script with a hook, beats, on-screen text and a caption, in Dan's style and saved to drafts." },
+  { title: "Ask for a LinkedIn post", doing: "Writing\u2026", run: async h => { await h.send('#form', '#in', 'post from idea 4', '#msgs'); }, show: '.phone', note: "Same idea as a LinkedIn post, with Dan's usual opener, arrows and sign-off." },
+  { title: "Correct it once", doing: "Saving the rule\u2026", run: async h => { await h.send('#form', '#in', 'never use "client"', '#msgs'); }, show: ['.phone', '#rules'], note: "The rule is saved and the post is rewritten without the word. Every future draft follows it too." }
+ ]
+};
+</script>
+<script src="guide.js"></script>
 </body>
 </html>
