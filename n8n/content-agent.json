@@ -1,0 +1,874 @@
+{
+  "name": "AI content agent on WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "whatsapp-content",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "998befee-e92b-5187-b096-bdc67b56eab3",
+      "name": "WhatsApp verify (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "9b393718-866f-5317-85c1-459fa2355859"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.verify_token'] === $env.WA_VERIFY_TOKEN ? $json.query['hub.challenge'] : 'forbidden' }}",
+        "options": {}
+      },
+      "id": "e335cec7-5679-5918-8291-38a3984557b7",
+      "name": "Return challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-content",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "8c1bf580-1d1b-5a99-be68-2563675a9204",
+      "name": "WhatsApp message (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        260
+      ],
+      "webhookId": "face1b91-c4eb-56bb-a8a1-f381afd7cb68"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0",
+              "name": "from",
+              "type": "string",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages?.[0]?.from ?? '' }}"
+            },
+            {
+              "id": "a1",
+              "name": "type",
+              "type": "string",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages?.[0]?.type ?? '' }}"
+            },
+            {
+              "id": "a2",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages?.[0]?.text?.body ?? '' }}"
+            },
+            {
+              "id": "a3",
+              "name": "audio_id",
+              "type": "string",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages?.[0]?.audio?.id ?? '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ec1131aa-200f-5f5c-8551-12e1bff2bc06",
+      "name": "Extract message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.from }}",
+              "rightValue": "={{ $env.OWNER_PHONE }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4080247f-e436-5ed5-8b53-441b574b22fa",
+      "name": "Only the owner",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "audio",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72c6dec5-ae13-5ea8-9d46-923401bdb339",
+      "name": "Voice note?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.audio_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "75aa0026-3e63-542a-b6c5-a0ae424054ae",
+      "name": "Get media URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        160
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "audio"
+            }
+          }
+        }
+      },
+      "id": "5813f7c2-1484-5da0-acb2-1e34bf8a414e",
+      "name": "Download voice note",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        160
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "audio"
+            },
+            {
+              "name": "model",
+              "value": "={{ $env.TRANSCRIBE_MODEL }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "434391b4-43a6-57e8-9a33-eace6a6ee500",
+      "name": "Speech to text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        160
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI (speech to text)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0",
+              "name": "from",
+              "type": "string",
+              "value": "={{ $('Extract message').item.json.from }}"
+            },
+            {
+              "id": "a1",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $('Extract message').item.json.type === 'audio' ? '[voice note] ' + $json.text : $json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00576b50-ac69-51bc-bd30-f24d2a56ad18",
+      "name": "Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1540,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CONTENT_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "memory"
+        },
+        "options": {}
+      },
+      "id": "c463d724-1e3b-5681-809a-19ed1738b39c",
+      "name": "Load memory",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1760,
+        280
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CONTENT_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "rules"
+        },
+        "options": {}
+      },
+      "id": "3e89bd4d-2ac7-5450-b95f-f34b16eae102",
+      "name": "Load rules",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1980,
+        280
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Message').item.json.text }}",
+        "options": {
+          "systemMessage": "=You are the private content assistant of {{ $('Load memory').all().map(i => i.json).find(r => r.key === 'author_name')?.value }}, {{ $('Load memory').all().map(i => i.json).find(r => r.key === 'about')?.value }}. You talk to them on WhatsApp, so keep your own messages short; drafts can be longer.\n\nWhat you do:\n- Save ideas they send (title plus any points) with the save_idea tool. Voice notes arrive already transcribed and start with [voice note].\n- When asked, list saved ideas with list_ideas.\n- Write Reel scripts (hook 0-3 s, 2-4 beats with on-screen text and what to say, close with call to action, caption with hashtags) and LinkedIn posts.\n- Write only from points they gave you, points saved with the idea, or facts from web_search with the source link. If there is nothing to write from, ask for 2-3 points or offer to research. Never invent numbers, studies or client stories.\n- When they correct you (\"never use...\", \"no emojis\", \"always end with...\"), save it with save_rule and follow it from then on.\n- Save every finished draft with save_draft.\n\nTheir voice, learned from their own posts:\n{{ $('Load memory').all().map(i => i.json).find(r => r.key === 'voice_profile')?.value || 'No profile yet. Ask them to fill in the voice form.' }}\n\nTheir rules (always follow, they override the voice profile):\n{{ $('Load rules').all().map(i => i.json.rule).filter(Boolean).map(r => '- ' + r).join('\\n') || '- none yet' }}\n\nWhatsApp formatting: *bold*, _italic_, no markdown headings or tables.",
+          "maxIterations": 8
+        }
+      },
+      "id": "710c1a17-48ae-5c4d-889e-c0a27b8a995f",
+      "name": "Content agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2200,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "17b33068-57b1-5a42-8577-1d276b2153df",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2000,
+        520
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "",
+          "name": "Anthropic"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Message').item.json.from }}",
+        "tableName": "content_agent_chat",
+        "contextWindowLength": 20
+      },
+      "id": "afa31995-a8ae-5cdf-8cd4-e0f71c42fb52",
+      "name": "Chat memory (Postgres)",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        2140,
+        520
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": "Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CONTENT_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ideas"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "created_at": "={{ $now.toISO() }}",
+            "title": "={{ $fromAI('title', 'short title of the idea') }}",
+            "points": "={{ $fromAI('points', 'the points, one per line, empty if none') }}",
+            "status": "new"
+          }
+        },
+        "descriptionType": "manual",
+        "toolDescription": "Save a content idea the author sent",
+        "options": {}
+      },
+      "id": "c1026c91-f350-565f-9be1-255a8bf06563",
+      "name": "save_idea",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        2280,
+        520
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CONTENT_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ideas"
+        },
+        "descriptionType": "manual",
+        "toolDescription": "List all saved ideas with their points",
+        "options": {}
+      },
+      "id": "61c7537f-a0bb-5379-bde6-90e2a607f20e",
+      "name": "list_ideas",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        2420,
+        520
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CONTENT_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "rules"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "created_at": "={{ $now.toISO() }}",
+            "rule": "={{ $fromAI('rule', 'the rule in the author\\'s words, e.g. never use the word hustle') }}"
+          }
+        },
+        "descriptionType": "manual",
+        "toolDescription": "Save a writing rule the author gave as feedback",
+        "options": {}
+      },
+      "id": "68801975-5f49-567d-85f0-2ce3556e5fbc",
+      "name": "save_rule",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        2560,
+        520
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CONTENT_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "drafts"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "created_at": "={{ $now.toISO() }}",
+            "kind": "={{ $fromAI('kind', 'reel or linkedin') }}",
+            "topic": "={{ $fromAI('topic') }}",
+            "text": "={{ $fromAI('text', 'the full draft') }}"
+          }
+        },
+        "descriptionType": "manual",
+        "toolDescription": "Save a finished draft",
+        "options": {}
+      },
+      "id": "2c947561-3e03-53e6-910b-35698a94924d",
+      "name": "save_draft",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        2700,
+        520
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search the web for facts, examples and sources on a topic. Returns titles, URLs and snippets.",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"query\": \"{query}\", \"max_results\": 5, \"search_depth\": \"basic\"}",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "query",
+              "description": "the search query",
+              "type": "string"
+            }
+          ]
+        },
+        "optimizeResponse": true
+      },
+      "id": "2a77479e-bb21-5d3c-aaff-b8e5d719c76d",
+      "name": "web_search",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        2840,
+        520
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Search API key (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// WhatsApp text messages are capped at 4096 characters: split long drafts on paragraph breaks.\nconst text = String($json.output || '').trim();\nconst parts = [];\nlet cur = '';\nfor (const para of text.split(/\\n\\n/)) {\n  if ((cur + '\\n\\n' + para).length > 3500 && cur) { parts.push(cur); cur = para; }\n  else cur = cur ? cur + '\\n\\n' + para : para;\n}\nif (cur) parts.push(cur);\nreturn parts.map(body => ({ json: { body, to: $('Message').first().json.from } }));"
+      },
+      "id": "4d30a490-208f-5f02-b6d4-5e97330b62de",
+      "name": "Split for WhatsApp",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2520,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WA_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.to, type: 'text', text: { body: $json.body } }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 800
+            }
+          }
+        }
+      },
+      "id": "3d2cdab3-3b7c-59a6-a1a7-d1188c80667b",
+      "name": "Send reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2740,
+        280
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token (Bearer)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "WhatsApp verify (GET)": {
+      "main": [
+        [
+          {
+            "node": "Return challenge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp message (POST)": {
+      "main": [
+        [
+          {
+            "node": "Extract message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract message": {
+      "main": [
+        [
+          {
+            "node": "Only the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only the owner": {
+      "main": [
+        [
+          {
+            "node": "Voice note?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice note?": {
+      "main": [
+        [
+          {
+            "node": "Get media URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get media URL": {
+      "main": [
+        [
+          {
+            "node": "Download voice note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download voice note": {
+      "main": [
+        [
+          {
+            "node": "Speech to text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speech to text": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message": {
+      "main": [
+        [
+          {
+            "node": "Load memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load memory": {
+      "main": [
+        [
+          {
+            "node": "Load rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load rules": {
+      "main": [
+        [
+          {
+            "node": "Content agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat memory (Postgres)": {
+      "ai_memory": [
+        [
+          {
+            "node": "Content agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save_idea": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list_ideas": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save_rule": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save_draft": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "web_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content agent": {
+      "main": [
+        [
+          {
+            "node": "Split for WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split for WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

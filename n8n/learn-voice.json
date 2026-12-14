@@ -1,0 +1,181 @@
+{
+  "name": "AI content agent: learn my voice",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Teach the agent your voice",
+        "formDescription": "Paste 5 to 10 of your best posts or captions. The agent learns how you write from them.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What you do, in one line",
+              "placeholder": "Strength coach for people with desk jobs",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Your posts",
+              "fieldType": "textarea",
+              "placeholder": "Separate posts with a line containing ---",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1a153b2e-2af0-5eeb-8c3e-edd5de453ba6",
+      "name": "Voice form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c01d11f6-2929-5a4b-ab00-171af8d777d1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here are posts written by {{ $json['Your name'] }} ({{ $json['What you do, in one line'] }}). Posts are separated by ---.\n\n{{ $json['Your posts'] }}\n\nWrite a voice guide another writer could follow to sound exactly like this author. Cover, with short examples quoted from the posts:\n1. Hooks: how posts open (question, number, story, bold claim)\n2. Sentence and line length, use of line breaks\n3. List style (bullets, arrows, numbers) and how lists are introduced\n4. Words and phrases they repeat, catchphrases, sign-offs\n5. Calls to action and how they end posts\n6. Emojis and hashtags: which, how many, where\n7. Person and tone (I or you, formal or casual, humour)\n8. Things they never do\nPlain text, under 350 words. Describe style only; do not summarise the topics."
+      },
+      "id": "d04a83a8-4973-5f2d-a6e3-ee0c36628c29",
+      "name": "Build voice profile",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "a7a06af4-bfd1-5f74-a367-f4a9454a486a",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        220
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "",
+          "name": "Anthropic"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Three key/value rows for the agent's memory tab.\nconst form = $('Voice form').first().json;\nreturn [\n  { json: { key: 'author_name', value: form['Your name'] } },\n  { json: { key: 'about', value: form['What you do, in one line'] } },\n  { json: { key: 'voice_profile', value: $json.text } }\n];"
+      },
+      "id": "de878486-fe90-5cc8-841c-ea127208d6cb",
+      "name": "Rows for memory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CONTENT_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "memory"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "key"
+          ]
+        },
+        "options": {}
+      },
+      "id": "928fec93-3679-5793-947d-2e9fcb02eb48",
+      "name": "Save to memory",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        700,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Voice form": {
+      "main": [
+        [
+          {
+            "node": "Build voice profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Build voice profile",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build voice profile": {
+      "main": [
+        [
+          {
+            "node": "Rows for memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows for memory": {
+      "main": [
+        [
+          {
+            "node": "Save to memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
